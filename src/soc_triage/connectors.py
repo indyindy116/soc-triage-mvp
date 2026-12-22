@@ -1,4 +1,5 @@
 import os
+
 import httpx
 
 
@@ -37,7 +38,7 @@ class VirusTotalClient:
                     "harmless_votes": stats.get("harmless", 0),
                 }
             except httpx.HTTPError as exc:
-                return {"ip": ip, "error": f"VirusTotal IP lookup failed: {str(exc)}"}
+                return {"ip": ip, "error": f"VirusTotal IP lookup failed: {exc!s}"}
 
     async def get_file_report(self, file_hash: str) -> dict:
         if not self.api_key:
@@ -63,7 +64,7 @@ class VirusTotalClient:
                     "harmless_votes": stats.get("harmless", 0),
                 }
             except httpx.HTTPError as exc:
-                return {"hash": file_hash, "error": f"VirusTotal hash lookup failed: {str(exc)}"}
+                return {"hash": file_hash, "error": f"VirusTotal hash lookup failed: {exc!s}"}
 
 
 class OktaClient:
@@ -105,7 +106,7 @@ class OktaClient:
                     "manager": profile.get("manager"),
                 }
             except httpx.HTTPError as exc:
-                return {"user": email_or_id, "error": f"Okta user lookup failed: {str(exc)}"}
+                return {"user": email_or_id, "error": f"Okta user lookup failed: {exc!s}"}
 
     async def revoke_user_sessions(self, okta_user_id: str) -> str:
         if not self.domain or not self.api_token:
@@ -166,7 +167,7 @@ class CrowdStrikeClient:
                     "tags": host.get("tags", []),
                 }
             except httpx.HTTPError as exc:
-                return {"device_id": device_id, "error": f"CrowdStrike device lookup failed: {str(exc)}"}
+                return {"device_id": device_id, "error": f"CrowdStrike device lookup failed: {exc!s}"}
 
     async def contain_host(self, device_id: str) -> str:
         if not self.client_id or not self.client_secret:

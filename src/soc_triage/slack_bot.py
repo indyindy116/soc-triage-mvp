@@ -2,7 +2,7 @@ import hashlib
 import hmac
 import os
 import time
-from typing import Any, Dict
+from typing import Any
 
 import httpx
 
@@ -28,7 +28,7 @@ def verify_slack_signature(timestamp: str, signature: str, raw_body: bytes) -> b
     if abs(time.time() - req_ts) > 60 * 5:
         return False
 
-    basestring = f"v0:{timestamp}:{raw_body.decode('utf-8')}".encode("utf-8")
+    basestring = f"v0:{timestamp}:{raw_body.decode('utf-8')}".encode()
     computed_sig = "v0=" + hmac.new(
         SLACK_SIGNING_SECRET.encode("utf-8"),
         basestring,
@@ -38,7 +38,7 @@ def verify_slack_signature(timestamp: str, signature: str, raw_body: bytes) -> b
     return hmac.compare_digest(computed_sig, signature)
 
 
-def build_approval_blocks(alert: NormalizedAlert, verdict: TriageVerdict) -> list[Dict[str, Any]]:
+def build_approval_blocks(alert: NormalizedAlert, verdict: TriageVerdict) -> list[dict[str, Any]]:
     """Construct a structured Slack Block Kit interactive message for analyst review."""
     mitre_label = verdict.mitre_tactic or "Unmapped"
     target_label = verdict.action_target or "N/A"
@@ -144,7 +144,7 @@ async def send_approval_card(alert: NormalizedAlert, verdict: TriageVerdict) -> 
             resp.raise_for_status()
             return resp.json()
         except httpx.HTTPError as exc:
-            return {"status": "error", "detail": f"Failed to send Slack message: {str(exc)}"}
+            return {"status": "error", "detail": f"Failed to send Slack message: {exc!s}"}
 
 
 async def post_resolution_followup(channel_id: str, thread_ts: str, message: str) -> dict:
@@ -169,4 +169,4 @@ async def post_resolution_followup(channel_id: str, thread_ts: str, message: str
             resp.raise_for_status()
             return resp.json()
         except httpx.HTTPError as exc:
-            return {"status": "error", "detail": f"Failed to post Slack thread reply: {str(exc)}"}
+            return {"status": "error", "detail": f"Failed to post Slack thread reply: {exc!s}"}

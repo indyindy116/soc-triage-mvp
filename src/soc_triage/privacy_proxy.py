@@ -1,7 +1,9 @@
-import os
 import json
+import os
+
 import httpx
 from fastapi import FastAPI, Request, Response
+
 from soc_triage.redactor import EnterpriseRedactor
 
 proxy_app = FastAPI(title="SOC Privacy & Redaction LLM Proxy")

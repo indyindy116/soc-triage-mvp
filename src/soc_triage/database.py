@@ -1,6 +1,6 @@
-import sqlite3
 import json
-from datetime import datetime
+import sqlite3
+from datetime import datetime, timezone
 
 DB_PATH = "triage_audit.db"
 
@@ -30,7 +30,7 @@ def save_alert_state(alert_id: str, status: str, normalized: dict, enrichment: d
         json.dumps(normalized),
         json.dumps(enrichment),
         json.dumps(verdict),
-        datetime.utcnow().isoformat()
+        datetime.now(timezone.utc).isoformat()
     ))
     conn.commit()
     conn.close()

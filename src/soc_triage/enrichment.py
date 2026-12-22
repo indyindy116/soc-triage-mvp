@@ -1,5 +1,5 @@
-import httpx
-from schemas import NormalizedAlert
+from soc_triage.schemas import NormalizedAlert
+
 
 async def enrich_alert(alert: NormalizedAlert) -> dict:
     enrichment = {"ip_intel": None, "user_context": None}

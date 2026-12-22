@@ -1,7 +1,8 @@
-import json
+from __future__ import annotations
 import math
 import re
-from typing import Any, Dict, List, Tuple
+from typing import Any
+
 
 # Optional: Install `presidio-analyzer` + `spacy` (`en_core_web_sm`) for ML-based name/PII detection
 try:
@@ -13,15 +14,15 @@ except ImportError:
 
 class EnterpriseRedactor:
     def __init__(self, use_ner: bool = False, entropy_threshold: float = 4.3):
-        self.token_to_real: Dict[str, str] = {}
-        self.real_to_token: Dict[str, str] = {}
-        self.counters: Dict[str, int] = {}
+        self.token_to_real: dict[str, str] = {}
+        self.real_to_token: dict[str, str] = {}
+        self.counters: dict[str, int] = {}
         self.entropy_threshold = entropy_threshold
 
         self.ner_engine = AnalyzerEngine() if (use_ner and PRESIDIO_AVAILABLE) else None
 
         # Ordered from highest specificity to lowest to prevent partial overlaps
-        self.patterns: List[Tuple[str, re.Pattern]] = [
+        self.patterns: list[tuple[str, re.Pattern]] = [
             # 1. Cloud & SaaS API Keys / Tokens
             (
                 "AWS_KEY",
@@ -116,19 +117,21 @@ class EnterpriseRedactor:
         return text
 
     def redact_text(self, text: str) -> str:
+        if not isinstance(text, str):
+            return self.redact_payload(text)
         redacted = text
         for category, pattern in self.patterns:
             if category == "CREDENTIAL":
                 # Keep the key name (e.g., password=), redact only the captured secret group
                 redacted = pattern.sub(
-                    lambda m: m.group(0).replace(
+                    lambda m, category = category: m.group(0).replace(
                         m.group(1), self._register(category, m.group(1))
                     ),
                     redacted,
                 )
             else:
                 redacted = pattern.sub(
-                    lambda m: self._register(category, m.group(0)), redacted
+                    lambda m, category = category: self._register(category, m.group(0)), redacted
                 )
 
         redacted = self._scrub_high_entropy_strings(redacted)

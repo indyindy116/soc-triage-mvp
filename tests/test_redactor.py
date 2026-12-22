@@ -1,7 +1,8 @@
-from soc_triage.redactor import ReversibleRedactor
+from soc_triage.redactor import EnterpriseRedactor
+
 
 def test_redact_and_rehydrate_roundtrip():
-    redactor = ReversibleRedactor()
+    redactor = EnterpriseRedactor()
     sample = {
         "user": "admin.jane@company.com",
         "host": "prod-db-01.internal",
@@ -9,12 +10,12 @@ def test_redact_and_rehydrate_roundtrip():
         "token": "ghp_1234567890abcdefghijklmnopqrstuvwxyz"
     }
 
-    scrubbed = redactor.redact_dict(sample)
+    scrubbed = redactor.redact_text(sample)
 
-    assert scrubbed["user"] == "[EMAIL_1]"
-    assert scrubbed["host"] == "[HOSTNAME_1]"
-    assert scrubbed["ip"] == "[INTERNAL_IP_1]"
-    assert scrubbed["token"] == "[SECRET_1]"
+    assert scrubbed["user"] == "<EMAIL_1>"
+    assert scrubbed["host"] == "<HOSTNAME_1>"
+    assert scrubbed["ip"] == "<INTERNAL_IP_1>"
+    assert scrubbed["token"] == "<BEARER_OR_JWT_1>"
 
     summary = f"Suspicious activity by {scrubbed['user']} on {scrubbed['host']} from {scrubbed['ip']}."
     restored = redactor.rehydrate_text(summary)

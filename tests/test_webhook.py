@@ -1,5 +1,7 @@
 from unittest.mock import AsyncMock, patch
+
 from fastapi.testclient import TestClient
+
 from soc_triage.main import app
 from soc_triage.schemas import TriageVerdict
 

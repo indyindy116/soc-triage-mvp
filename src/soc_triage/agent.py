@@ -1,7 +1,10 @@
-import os
+from __future__ import annotations
+
 import json
+import os
+
 from openai import AsyncOpenAI
-from schemas import NormalizedAlert, TriageVerdict
+from soc_triage.schemas import NormalizedAlert, TriageVerdict
 
 # Swap base_url and api_key for local vLLM/Ollama or hosted open-weight endpoints
 client = AsyncOpenAI(
