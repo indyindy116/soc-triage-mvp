@@ -13,6 +13,9 @@ class NormalizedAlert(BaseModel):
     user_email: str | None = None
     src_ip: str | None = None
     file_hash: str | None = None
+    host_id: str | None = None
+    user_id: str | None = None
+    hostname: str | None = None
     raw_payload: dict
 
 class TriageVerdict(BaseModel):

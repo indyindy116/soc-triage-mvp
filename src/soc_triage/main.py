@@ -1,3 +1,4 @@
+
 from __future__ import annotations
 
 import json
@@ -5,8 +6,9 @@ import sqlite3
 from contextlib import asynccontextmanager
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, Header, HTTPException, Request
 
+from soc_triage.adapters import normalize_vendor_payload
 from soc_triage.agent import run_triage
 from soc_triage.connectors import CrowdStrikeClient, OktaClient
 from soc_triage.database import DB_PATH, init_db, save_alert_state
@@ -41,6 +43,24 @@ async def execute_response_action(action: str, target: str | None) -> str:
     if action == "isolate_host":
         return await cs_client.contain_host(target)
     return f"EXECUTED: {action} on target '{target}'"
+
+
+@app.get("/webhook/vendor/okta")
+async def verify_okta_event_hook(x_okta_verification_challenge: str = Header(default="")):
+    """Required one-time verification handshake when registering an Okta Event Hook."""
+    return {"verification": x_okta_verification_challenge}
+
+@app.post("/webhook/vendor/{vendor}")
+async def ingest_vendor_webhook(vendor: str, request: Request) -> dict[str, Any]:
+    """Ingest raw vendor JSON webhooks (crowdstrike, okta, splunk) and route through triage."""
+    raw_payload = await request.json()
+    try:
+        normalized_alert = normalize_vendor_payload(vendor, raw_payload)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+    # Reuse the exact same enrichment -> LLM triage -> HITL policy pipeline
+    return await ingest_alert(normalized_alert)
 
 
 @app.get("/health")

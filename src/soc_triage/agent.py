@@ -4,6 +4,7 @@ import json
 import os
 
 from openai import AsyncOpenAI
+
 from soc_triage.schemas import NormalizedAlert, TriageVerdict
 
 # Swap base_url and api_key for local vLLM/Ollama or hosted open-weight endpoints

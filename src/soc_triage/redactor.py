@@ -1,8 +1,8 @@
 from __future__ import annotations
+
 import math
 import re
 from typing import Any
-
 
 # Optional: Install `presidio-analyzer` + `spacy` (`en_core_web_sm`) for ML-based name/PII detection
 try:
